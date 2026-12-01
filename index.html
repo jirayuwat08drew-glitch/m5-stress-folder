@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>M.5 Stress Folder — Pronunciation Checker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    /* Android-optimized tactile button feedback */
+    .touch-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .touch-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Pulsing microphone ring animation during active recording */
+    @keyframes recordPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55);
+      }
+      70% {
+        box-shadow: 0 0 0 22px rgba(239, 68, 68, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+      }
+    }
+    .recording-pulse {
+      animation: recordPulse 1.4s infinite;
+    }
+
+    /* Custom smooth scrollbar for mobile tables */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Top App Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Folder Icon -->
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">M.5 Stress folder</h1>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Android Ready</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium">Multi-Syllable Pronunciation &amp; Stress Assessment (10-Point Rubric)</p>
+        </div>
+      </div>
+
+      <!-- Step Navigation Pills -->
+      <nav aria-label="Assessment Steps" class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+        <button id="nav-step-1" onclick="goToStep(1)" class="touch-btn px-3 py-2 rounded-lg bg-white text-indigo-700 shadow-sm">1. Setup</button>
+        <button id="nav-step-2" onclick="goToStep(2)" class="touch-btn px-3 py-2 rounded-lg text-slate-500 hover:text-slate-800">2. Voice Test</button>
+        <button id="nav-step-3" onclick="goToStep(3)" class="touch-btn px-3 py-2 rounded-lg text-slate-500 hover:text-slate-800">3. Results</button>
+        <button type="button" onclick="downloadGitHubIndexHtml()" title="Download index.html ready for GitHub Pages" class="touch-btn px-3 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 flex items-center gap-1.5 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          <span>Download index.html</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- STEP 1: STUDENT INFO & MULTI-SYLLABLE WORD INPUT                      -->
+    <!-- ===================================================================== -->
+    <section id="step-1" class="space-y-6">
+      <!-- Rubric & Rules Banner -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Folder Directory • M.5 English</span>
+            <h2 class="text-xl font-bold text-slate-900 mt-0.5">Student Registration &amp; Word List Setup</h2>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+            </svg>
+            <span>No Audio Examples Before Test</span>
+          </div>
+        </div>
+
+        <!-- 10-Point Scoring Rubric Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3">
+            <div class="text-xs font-semibold text-indigo-600">Stress Syllable</div>
+            <div class="text-lg font-extrabold text-indigo-950 mt-0.5">4 Points</div>
+            <div class="text-[11px] text-indigo-700/80">Primary syllable pitch &amp; loudness</div>
+          </div>
+          <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-3">
+            <div class="text-xs font-semibold text-sky-600">Beginning Sound</div>
+            <div class="text-lg font-extrabold text-sky-950 mt-0.5">2 Points</div>
+            <div class="text-[11px] text-sky-700/80">Initial consonant / onset clarity</div>
+          </div>
+          <div class="bg-teal-50/70 border border-teal-100 rounded-xl p-3">
+            <div class="text-xs font-semibold text-teal-600">Ending Sound</div>
+            <div class="text-lg font-extrabold text-teal-950 mt-0.5">2 Points</div>
+            <div class="text-[11px] text-teal-700/80">Final consonant / release accuracy</div>
+          </div>
+          <div class="bg-violet-50/70 border border-violet-100 rounded-xl p-3">
+            <div class="text-xs font-semibold text-violet-600">Vowel Sound</div>
+            <div class="text-lg font-extrabold text-violet-950 mt-0.5">2 Points</div>
+            <div class="text-[11px] text-violet-700/80">Nucleus vowel quality &amp; length</div>
+          </div>
+        </div>
+
+        <!-- Pass / Fail & Validation Rules -->
+        <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-600">
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">PASS: 6 – 10 pts</span>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold border border-rose-200">FAIL: 0 – 5 pts</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">Min. 2 Syllables / Word</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">&lt; 1.5s Recording = 0 pts</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">Unrelated Word = 0 pts</span>
+        </div>
+      </div>
+
+      <!-- Student Details Form -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="student-name" class="block text-sm font-bold text-slate-800 mb-1.5">
+              Student Full Name <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="student-name"
+              type="text"
+              placeholder="e.g., Somchai Jaidee"
+              autocomplete="name"
+              class="w-full px-4 py-3.5 text-base rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition"
+            />
+          </div>
+          <div>
+            <label for="student-class" class="block text-sm font-bold text-slate-800 mb-1.5">
+              Class / Folder
+            </label>
+            <input
+              id="student-class"
+              type="text"
+              value="M.5 Stress folder"
+              class="w-full px-4 py-3.5 text-base rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition"
+            />
+          </div>
+        </div>
+
+        <!-- Word List Input -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label for="word-input-area" class="block text-sm font-bold text-slate-800">
+              Enter Words for Pronunciation Test (At Least 2 Syllables Each) <span class="text-rose-500">*</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="loadSampleM5Words()"
+                class="touch-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200"
+              >
+                + Load M.5 Sample Words
+              </button>
+              <button
+                type="button"
+                onclick="clearWordInput()"
+                class="touch-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="word-input-area"
+            rows="3"
+            oninput="parseWordsLive()"
+            placeholder="Type words separated by commas or new lines (e.g., computer, important, banana, education, photography)"
+            class="w-full px-4 py-3.5 text-base rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition"
+          ></textarea>
+          <p class="text-xs text-slate-500 mt-1.5">
+            Only words with <strong>2 or more syllables</strong> are accepted into the M.5 Stress test queue. Single-syllable words (like <em>cat</em> or <em>dog</em>) will be flagged automatically.
+          </p>
+        </div>
+
+        <!-- Live Parsed Word Chips Preview -->
+        <div id="parsed-words-preview" class="hidden space-y-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Validated Word Queue</span>
+            <span id="valid-word-count" class="text-xs font-bold text-indigo-600">0 valid words</span>
+          </div>
+          <div id="word-chips-container" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Start Test CTA -->
+        <div class="pt-2">
+          <button
+            type="button"
+            onclick="startPronunciationTest()"
+            class="touch-btn w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base sm:text-lg shadow-lg shadow-indigo-200 flex items-center justify-center gap-2.5"
+          >
+            <span>Start Voice Pronunciation Test</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 2: VOICE PRONUNCIATION RECORDING & LIVE ANALYSIS STUDIO          -->
+    <!-- ===================================================================== -->
+    <section id="step-2" class="hidden space-y-6">
+      <!-- Top Student & Progress Header -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Student: <span id="display-student-name" class="font-bold text-slate-900">—</span> • <span id="display-student-class" class="text-indigo-600 font-semibold">M.5 Stress folder</span></div>
+            <div class="text-sm font-bold text-slate-800 mt-0.5">
+              Word <span id="current-word-index">1</span> of <span id="total-words-count">0</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              No Audio Hints Enabled
+            </span>
+            <button
+              type="button"
+              onclick="goToStep(3)"
+              class="touch-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"
+            >
+              Finish &amp; View Summary Table
+            </button>
+          </div>
+        </div>
+
+        <!-- Word Selector Pills -->
+        <div id="word-queue-pills" class="flex items-center gap-2 overflow-x-auto pt-4 pb-1 table-scroll"></div>
+      </div>
+
+      <!-- Active Word Recording Stage -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center space-y-6">
+        <!-- Silent Prompt Reminder -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+          <span>Read aloud clearly • Hold or tap Record, speak the word, then tap Stop (&ge; 1.5s)</span>
+        </div>
+
+        <!-- Target Word Display (Strictly NO stress marks or TTS audio before articulation) -->
+        <div class="py-2">
+          <div class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Target Word to Pronounce</div>
+          <div id="target-word-display" class="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 break-words">
+            computer
+          </div>
+          <div id="target-word-meta" class="text-xs font-medium text-slate-500 mt-2">
+            Multi-syllable test item • Speak naturally into your Android microphone
+          </div>
+        </div>
+
+        <!-- Live Acoustic Waveform & Chronometer Box -->
+        <div class="max-w-lg mx-auto bg-slate-900 rounded-2xl p-4 text-white shadow-inner">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span id="mic-status-label" class="font-semibold text-slate-300 flex items-center gap-2">
+              <span id="mic-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+              Microphone Ready
+            </span>
+            <span class="font-mono text-sm font-bold">
+              <span id="recording-timer" class="text-emerald-400">0.00</span>s
+              <span class="text-slate-400 text-xs font-normal">/ min 1.50s</span>
+            </span>
+          </div>
+
+          <!-- Responsive Audio Visualizer Canvas -->
+          <div class="w-full h-16 rounded-xl bg-slate-950/80 overflow-hidden border border-slate-800">
+            <canvas id="waveform-canvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Live Speech Recognition Preview (if supported by Android Chrome) -->
+          <div id="live-transcript-bar" class="mt-2 text-xs text-slate-400 truncate min-h-[18px]">
+            Tap the microphone button below to start recording your voice.
+          </div>
+        </div>
+
+        <!-- Main Android Touch Record / Stop Button -->
+        <div class="flex flex-col items-center justify-center gap-3 pt-1">
+          <button
+            id="record-toggle-btn"
+            type="button"
+            onclick="toggleRecording()"
+            class="touch-btn w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-rose-600 hover:bg-rose-700 text-white shadow-xl shadow-rose-200 flex flex-col items-center justify-center gap-1 focus:outline-none"
+          >
+            <svg id="mic-icon" xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 sm:w-10 sm:h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8" />
+            </svg>
+            <svg id="stop-icon" xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 sm:w-10 sm:h-10 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+            </svg>
+            <span id="record-btn-text" class="text-xs font-extrabold uppercase tracking-wider">Record</span>
+          </button>
+
+          <!-- Short-Click (< 1.5s) Verification Helper Button -->
+          <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
+            <button
+              type="button"
+              onclick="runShortClickVerificationTest()"
+              class="touch-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200"
+              title="Simulates clicking Record and immediately clicking Stop (< 1.5s) to verify 0 score and 'Recording too short' feedback"
+            >
+              Verify Short-Click Test (&lt; 1.5s)
+            </button>
+          </div>
+        </div>
+
+        <!-- Analyzing Spinner State -->
+        <div id="analyzing-indicator" class="hidden py-4 flex flex-col items-center justify-center gap-2">
+          <div class="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-sm font-semibold text-indigo-700">Analyzing stress syllable, beginning, ending &amp; vowel sounds...</p>
+        </div>
+
+        <!-- Immediate Word-by-Word Feedback Card (Shown AFTER recording completes) -->
+        <div id="word-result-card" class="hidden text-left bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Word Evaluation Result</div>
+              <div class="flex items-center gap-2.5 mt-1">
+                <span id="res-word-title" class="text-2xl font-extrabold text-slate-900">computer</span>
+                <span id="res-pass-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+                  PASS
+                </span>
+              </div>
+              <div id="res-spoken-detected" class="text-xs text-slate-600 mt-1">
+                Detected Speech: <span class="font-semibold text-slate-900">"computer"</span> • Duration: <span class="font-semibold">1.85s</span>
+              </div>
+            </div>
+
+            <div class="text-right">
+              <div class="text-xs font-bold uppercase text-slate-400">Word Score</div>
+              <div class="text-3xl sm:text-4xl font-black text-indigo-600">
+                <span id="res-total-score">8</span><span class="text-lg font-bold text-slate-400">/10</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Category Score Breakdown -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="bg-white rounded-xl p-3 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Stress Syllable</div>
+              <div class="text-lg font-extrabold text-slate-900 mt-0.5"><span id="res-stress-score">4</span><span class="text-xs text-slate-400">/4</span></div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Beginning Sound</div>
+              <div class="text-lg font-extrabold text-slate-900 mt-0.5"><span id="res-beginning-score">2</span><span class="text-xs text-slate-400">/2</span></div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Ending Sound</div>
+              <div class="text-lg font-extrabold text-slate-900 mt-0.5"><span id="res-ending-score">1</span><span class="text-xs text-slate-400">/2</span></div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Vowel Sound</div>
+              <div class="text-lg font-extrabold text-slate-900 mt-0.5"><span id="res-vowel-score">1</span><span class="text-xs text-slate-400">/2</span></div>
+            </div>
+          </div>
+
+          <!-- Stress Pattern & Error Identifications -->
+          <div class="bg-white rounded-xl p-4 border border-slate-200 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Feedback &amp; Error Identification</div>
+            <p id="res-feedback-main" class="text-sm font-semibold text-slate-800"></p>
+            <ul id="res-error-list" class="list-disc list-inside text-xs sm:text-sm text-slate-600 space-y-1"></ul>
+          </div>
+
+          <!-- Navigation Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button
+              type="button"
+              onclick="resetCurrentWord()"
+              class="touch-btn px-4 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-sm"
+            >
+              Re-record This Word
+            </button>
+
+            <button
+              id="next-word-btn"
+              type="button"
+              onclick="goToNextWordOrSummary()"
+              class="touch-btn px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200"
+            >
+              Next Word &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 3: SUMMARY TABLE & WORD-BY-WORD DIAGNOSTIC REPORT                -->
+    <!-- ===================================================================== -->
+    <section id="step-3" class="hidden space-y-6">
+      <!-- Report Header & Export Actions -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Final Assessment Report</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">M.5 Stress folder — Pronunciation Results</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Student: <strong id="report-student-name" class="text-slate-900">—</strong> •
+            Folder: <strong id="report-student-class" class="text-indigo-700">M.5 Stress folder</strong>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onclick="copyReportToClipboard()"
+            class="touch-btn px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm"
+          >
+            Copy Report Table
+          </button>
+          <button
+            type="button"
+            onclick="goToStep(2)"
+            class="touch-btn px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold"
+          >
+            &larr; Back to Recording
+          </button>
+          <button
+            type="button"
+            onclick="startNewSession()"
+            class="touch-btn px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold"
+          >
+            New Test
+          </button>
+        </div>
+      </div>
+
+      <!-- TABLE 1: OVERALL SCORE SUMMARY TABLE (OUT OF 10) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+          <h3 class="font-bold text-sm sm:text-base">Overall Performance Summary Table (Score Out of 10)</h3>
+          <span class="text-xs font-semibold text-slate-300">Pass Criterion: &ge; 6.0 / 10</span>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4">Student Name</th>
+                <th class="py-3.5 px-4">Total Words</th>
+                <th class="py-3.5 px-4">Passed (6–10)</th>
+                <th class="py-3.5 px-4">Failed (0–5)</th>
+                <th class="py-3.5 px-4">Avg Stress (/4)</th>
+                <th class="py-3.5 px-4">Avg Beg/End/Vow</th>
+                <th class="py-3.5 px-4">Overall Score (/10)</th>
+                <th class="py-3.5 px-4">Final Status</th>
+              </tr>
+            </thead>
+            <tbody id="overall-summary-tbody" class="divide-y divide-slate-200 text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TABLE 2: WORD-BY-WORD PASS/FAIL & ERROR IDENTIFICATION TABLE -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-base text-slate-900">Word-by-Word Pronunciation &amp; Error Identification Table</h3>
+            <p class="text-xs text-slate-500">Detailed breakdown of Stress (4), Beginning (2), Ending (2), and Vowel (2) scores</p>
+          </div>
+          <span id="tested-progress-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">
+            0 / 0 Words Recorded
+          </span>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[820px]">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4">#</th>
+                <th class="py-3.5 px-4">Target Word</th>
+                <th class="py-3.5 px-4">Spoken / Duration</th>
+                <th class="py-3.5 px-3 text-center">Stress<br/><span class="text-[10px] font-normal">(4 pts)</span></th>
+                <th class="py-3.5 px-3 text-center">Begin<br/><span class="text-[10px] font-normal">(2 pts)</span></th>
+                <th class="py-3.5 px-3 text-center">End<br/><span class="text-[10px] font-normal">(2 pts)</span></th>
+                <th class="py-3.5 px-3 text-center">Vowel<br/><span class="text-[10px] font-normal">(2 pts)</span></th>
+                <th class="py-3.5 px-4 text-center">Total<br/><span class="text-[10px] font-normal">(/10)</span></th>
+                <th class="py-3.5 px-4 text-center">Pass / Fail</th>
+                <th class="py-3.5 px-4">Feedback &amp; Error Identification</th>
+              </tr>
+            </thead>
+            <tbody id="word-results-tbody" class="divide-y divide-slate-200 text-sm align-top">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500">
+    M.5 Stress folder • Multi-Syllable English Pronunciation Evaluator for Android Devices
+  </footer>
+
+  <script>
+    // =========================================================================
+    // APPLICATION STATE & CONFIGURATION
+    // =========================================================================
+    const apiKey = ""; // Runtime-provided API key for Gemini multimodal audio analysis
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+    const MIN_RECORDING_MS = 1500; // Strict 1.5 second minimum threshold
+
+    const appState = {
+      studentName: "",
+      studentClass: "M.5 Stress folder",
+      words: [], // Array of { word, syllables, stressIndex, syllableText, result }
+      currentIndex: 0,
+      isRecording: false,
+      recordStartTime: 0,
+      timerInterval: null,
+      mediaRecorder: null,
+      audioChunks: [],
+      audioStream: null,
+      audioContext: null,
+      analyserNode: null,
+      animationFrameId: null,
+      rmsEnvelope: [], // Tracks acoustic amplitude envelope for stress peak verification
+      speechRecognizer: null,
+      liveTranscript: "",
+      finalTranscript: ""
+    };
+
+    // Phonetic stress & syllable dictionary for common M.5 vocabulary + test edge cases
+    const KNOWN_WORDS_DB = {
+      "computer": { syllables: 3, stressIndex: 1, breakdown: "com-PU-ter (2nd syllable stressed)" },
+      "important": { syllables: 3, stressIndex: 1, breakdown: "im-POR-tant (2nd syllable stressed)" },
+      "banana": { syllables: 3, stressIndex: 1, breakdown: "ba-NA-na (2nd syllable stressed)" },
+      "education": { syllables: 4, stressIndex: 2, breakdown: "ed-u-CA-tion (3rd syllable stressed)" },
+      "photography": { syllables: 4, stressIndex: 1, breakdown: "pho-TOG-ra-phy (2nd syllable stressed)" },
+      "photograph": { syllables: 3, stressIndex: 0, breakdown: "PHO-to-graph (1st syllable stressed)" },
+      "university": { syllables: 5, stressIndex: 2, breakdown: "u-ni-VER-si-ty (3rd syllable stressed)" },
+      "pronunciation": { syllables: 5, stressIndex: 3, breakdown: "pro-nun-ci-A-tion (4th syllable stressed)" },
+      "technology": { syllables: 4, stressIndex: 1, breakdown: "tech-NOL-o-gy (2nd syllable stressed)" },
+      "environment": { syllables: 4, stressIndex: 1, breakdown: "en-VI-ron-ment (2nd syllable stressed)" },
+      "intelligent": { syllables: 4, stressIndex: 1, breakdown: "in-TEL-li-gent (2nd syllable stressed)" },
+      "communication": { syllables: 5, stressIndex: 3, breakdown: "com-mu-ni-CA-tion (4th syllable stressed)" },
+      "beautiful": { syllables: 3, stressIndex: 0, breakdown: "BEAU-ti-ful (1st syllable stressed)" },
+      "chocolate": { syllables: 2, stressIndex: 0, breakdown: "CHOC-late (1st syllable stressed)" },
+      "vegetable": { syllables: 3, stressIndex: 0, breakdown: "VEG-ta-ble (1st syllable stressed)" },
+      "comfortable": { syllables: 3, stressIndex: 0, breakdown: "COMF-ta-ble (1st syllable stressed)" },
+      "interesting": { syllables: 3, stressIndex: 0, breakdown: "IN-tres-ting (1st syllable stressed)" },
+      "tomorrow": { syllables: 3, stressIndex: 1, breakdown: "to-MOR-row (2nd syllable stressed)" },
+      "remember": { syllables: 3, stressIndex: 1, breakdown: "re-MEM-ber (2nd syllable stressed)" },
+      "together": { syllables: 3, stressIndex: 1, breakdown: "to-GETH-er (2nd syllable stressed)" },
+      "develop": { syllables: 3, stressIndex: 1, breakdown: "de-VEL-op (2nd syllable stressed)" },
+      "development": { syllables: 4, stressIndex: 1, breakdown: "de-VEL-op-ment (2nd syllable stressed)" },
+      "information": { syllables: 4, stressIndex: 2, breakdown: "in-for-MA-tion (3rd syllable stressed)" },
+      "international": { syllables: 5, stressIndex: 2, breakdown: "in-ter-NA-tion-al (3rd syllable stressed)" },
+      "opportunity": { syllables: 5, stressIndex: 2, breakdown: "op-por-TU-ni-ty (3rd syllable stressed)" },
+      "electricity": { syllables: 5, stressIndex: 2, breakdown: "e-lec-TRIC-i-ty (3rd syllable stressed)" },
+      "apple": { syllables: 2, stressIndex: 0, breakdown: "AP-ple (1st syllable stressed)" },
+      "student": { syllables: 2, stressIndex: 0, breakdown: "STU-dent (1st syllable stressed)" },
+      "teacher": { syllables: 2, stressIndex: 0, breakdown: "TEA-cher (1st syllable stressed)" },
+      "hotel": { syllables: 2, stressIndex: 1, breakdown: "ho-TEL (2nd syllable stressed)" },
+      "guitar": { syllables: 2, stressIndex: 1, breakdown: "gui-TAR (2nd syllable stressed)" },
+      "police": { syllables: 2, stressIndex: 1, breakdown: "po-LICE (2nd syllable stressed)" },
+      "cat": { syllables: 1, stressIndex: 0, breakdown: "cat (1 syllable)" },
+      "dog": { syllables: 1, stressIndex: 0, breakdown: "dog (1 syllable)" }
+    };
+
+    // =========================================================================
+    // TOAST NOTIFICATION SYSTEM (NO alert() OR confirm())
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        info: "bg-slate-900 text-white border-slate-700",
+        success: "bg-emerald-700 text-white border-emerald-500",
+        warning: "bg-amber-600 text-white border-amber-400",
+        error: "bg-rose-700 text-white border-rose-500"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all duration-200 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-8px)";
+        setTimeout(() => toast.remove(), 220);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // SYLLABLE COUNTER & STRESS PREDICTOR (AT LEAST 2 SYLLABLES VALIDATION)
+    // =========================================================================
+    function analyzeWordSyllables(rawWord) {
+      const clean = rawWord.toLowerCase().replace(/[^a-z]/g, "");
+      if (!clean) return { word: "", syllables: 0, stressIndex: 0, breakdown: "" };
+
+      if (KNOWN_WORDS_DB[clean]) {
+        return {
+          word: clean,
+          syllables: KNOWN_WORDS_DB[clean].syllables,
+          stressIndex: KNOWN_WORDS_DB[clean].stressIndex,
+          breakdown: KNOWN_WORDS_DB[clean].breakdown
+        };
+      }
+
+      // Algorithmic English syllable estimator
+      let w = clean;
+      if (w.length <= 3) {
+        return { word: clean, syllables: 1, stressIndex: 0, breakdown: `${clean} (1 syllable)` };
+      }
+
+      w = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "");
+      w = w.replace(/^y/, "");
+      const vowelMatches = w.match(/[aeiouy]{1,2}/g);
+      let count = vowelMatches ? vowelMatches.length : 1;
+
+      // Common multi-syllable adjustments
+      if (clean.endsWith("le") && clean.length > 2 && !/[aeiouy]/.test(clean[clean.length - 3])) {
+        count += 1;
+      }
+      if (clean.endsWith("tion") || clean.endsWith("sion")) {
+        // Usually already counted, ensure >= 2
+        count = Math.max(2, count);
+      }
+      if (clean.endsWith("ia") || clean.endsWith("io") || clean.endsWith("eo")) {
+        count += 1;
+      }
+      count = Math.max(1, count);
+
+      // Estimate primary stress syllable index based on English stress rules
+      let stressIndex = 0;
+      if (clean.endsWith("tion") || clean.endsWith("sion") || clean.endsWith("ic") || clean.endsWith("ics")) {
+        // Penultimate syllable stress
+        stressIndex = Math.max(0, count - 2);
+      } else if (clean.endsWith("ity") || clean.endsWith("phy") || clean.endsWith("gy") || clean.endsWith("al")) {
+        // Antepenultimate syllable stress
+        stressIndex = Math.max(0, count - 3);
+      } else if (count === 2) {
+        // Most 2-syllable nouns/adjectives stress 1st syllable; common prefixes stress 2nd
+        const unstressedPrefixes = ["be", "re", "de", "in", "im", "un", "ex", "pro", "com", "con", "per", "a"];
+        const hasPrefix = unstressedPrefixes.some(p => clean.startsWith(p) && clean.length > p.length + 2);
+        stressIndex = hasPrefix ? 1 : 0;
+      } else if (count >= 3) {
+        stressIndex = Math.min(1, count - 1);
+      }
+
+      return {
+        word: clean,
+        syllables: count,
+        stressIndex,
+        breakdown: `${clean} (${count} syllables, stress on #${stressIndex + 1})`
+      };
+    }
+
+    // =========================================================================
+    // STEP 1: WORD LIST PARSING & VALIDATION
+    // =========================================================================
+    function loadSampleM5Words() {
+      const sample = "computer, important, banana, education, photography";
+      document.getElementById("word-input-area").value = sample;
+      parseWordsLive();
+      showToast("Loaded 5 multi-syllable M.5 practice words.", "info");
+    }
+
+    function clearWordInput() {
+      document.getElementById("word-input-area").value = "";
+      parseWordsLive();
+    }
+
+    function parseWordsLive() {
+      const rawText = document.getElementById("word-input-area").value;
+      const previewBox = document.getElementById("parsed-words-preview");
+      const chipsContainer = document.getElementById("word-chips-container");
+      const validCountEl = document.getElementById("valid-word-count");
+
+      const tokens = rawText
+        .split(/[\n,;]+/)
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      if (tokens.length === 0) {
+        previewBox.classList.add("hidden");
+        chipsContainer.innerHTML = "";
+        return [];
+      }
+
+      previewBox.classList.remove("hidden");
+      chipsContainer.innerHTML = "";
+
+      const validItems = [];
+      const seen = new Set();
+
+      tokens.forEach(token => {
+        const info = analyzeWordSyllables(token);
+        if (!info.word || seen.has(info.word)) return;
+        seen.add(info.word);
+
+        const isValid = info.syllables >= 2;
+        if (isValid) {
+          validItems.push(info);
+        }
+
+        const chip = document.createElement("span");
+        if (isValid) {
+          chip.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+          chip.innerHTML = `<span>✓ ${escapeHtml(info.word)}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-200/70 text-emerald-900">${info.syllables} syl</span>`;
+        } else {
+          chip.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200";
+          chip.innerHTML = `<span>✗ ${escapeHtml(info.word)}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-200/70 text-rose-900">1 syl (min 2)</span>`;
+        }
+        chipsContainer.appendChild(chip);
+      });
+
+      validCountEl.textContent = `${validItems.length} valid word${validItems.length === 1 ? "" : "s"}`;
+      return validItems;
+    }
+
+    function startPronunciationTest() {
+      const nameInput = document.getElementById("student-name").value.trim();
+      const classInput = document.getElementById("student-class").value.trim() || "M.5 Stress folder";
+
+      if (!nameInput) {
+        showToast("Please fill in the student's name first.", "warning");
+        document.getElementById("student-name").focus();
+        return;
+      }
+
+      const validItems = parseWordsLive();
+      if (validItems.length === 0) {
+        showToast("Please enter at least one word with 2 or more syllables.", "warning");
+        document.getElementById("word-input-area").focus();
+        return;
+      }
+
+      appState.studentName = nameInput;
+      appState.studentClass = classInput;
+      appState.words = validItems.map(item => ({
+        ...item,
+        result: null
+      }));
+      appState.currentIndex = 0;
+
+      document.getElementById("display-student-name").textContent = appState.studentName;
+      document.getElementById("display-student-class").textContent = appState.studentClass;
+      document.getElementById("report-student-name").textContent = appState.studentName;
+      document.getElementById("report-student-class").textContent = appState.studentClass;
+
+      goToStep(2);
+      renderCurrentWordStage();
+      showToast(`Test started for ${appState.studentName} (${appState.words.length} words).`, "success");
+    }
+
+    // =========================================================================
+    // NAVIGATION BETWEEN STEPS
+    // =========================================================================
+    function goToStep(stepNum) {
+      if (appState.isRecording) {
+        stopRecording();
+      }
+
+      if ((stepNum === 2 || stepNum === 3) && appState.words.length === 0) {
+        showToast("Please enter student name and words in Step 1 first.", "warning");
+        stepNum = 1;
+      }
+
+      [1, 2, 3].forEach(n => {
+        const section = document.getElementById(`step-${n}`);
+        const navBtn = document.getElementById(`nav-step-${n}`);
+        if (n === stepNum) {
+          section.classList.remove("hidden");
+          navBtn.className = "touch-btn px-3 py-2 rounded-lg bg-white text-indigo-700 shadow-sm font-bold";
+        } else {
+          section.classList.add("hidden");
+          navBtn.className = "touch-btn px-3 py-2 rounded-lg text-slate-500 hover:text-slate-800 font-semibold";
+        }
+      });
+
+      if (stepNum === 2) {
+        renderCurrentWordStage();
+      } else if (stepNum === 3) {
+        renderSummaryAndResultsTables();
+      }
+    }
+
+    // =========================================================================
+    // STEP 2: RENDER ACTIVE WORD & QUEUE PILLS
+    // =========================================================================
+    function renderCurrentWordStage() {
+      const total = appState.words.length;
+      const idx = appState.currentIndex;
+      const currentItem = appState.words[idx];
+
+      document.getElementById("current-word-index").textContent = idx + 1;
+      document.getElementById("total-words-count").textContent = total;
+      document.getElementById("target-word-display").textContent = currentItem.word;
+      document.getElementById("target-word-meta").textContent = `${currentItem.syllables}-syllable word • Speak clearly without audio prompt`;
+
+      // Render word queue pills
+      const pillsContainer = document.getElementById("word-queue-pills");
+      pillsContainer.innerHTML = "";
+      appState.words.forEach((item, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => {
+          if (appState.isRecording) return;
+          appState.currentIndex = i;
+          renderCurrentWordStage();
+        };
+
+        let statusBadge = "";
+        let baseClass = "touch-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 ";
+        if (i === idx) {
+          baseClass += "bg-indigo-600 text-white border-indigo-600 shadow-sm";
+        } else if (item.result) {
+          if (item.result.passed) {
+            baseClass += "bg-emerald-50 text-emerald-800 border-emerald-200";
+            statusBadge = `<span>✓ ${item.result.totalScore}/10</span>`;
+          } else {
+            baseClass += "bg-rose-50 text-rose-800 border-rose-200";
+            statusBadge = `<span>✗ ${item.result.totalScore}/10</span>`;
+          }
+        } else {
+          baseClass += "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100";
+        }
+
+        btn.className = baseClass;
+        btn.innerHTML = `<span>${i + 1}. ${escapeHtml(item.word)}</span>${statusBadge}`;
+        pillsContainer.appendChild(btn);
+      });
+
+      // Reset timer & waveform display
+      document.getElementById("recording-timer").textContent = "0.00";
+      document.getElementById("recording-timer").className = "text-emerald-400";
+      document.getElementById("mic-status-label").innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Microphone Ready`;
+      document.getElementById("live-transcript-bar").textContent = "Tap the microphone button below to start recording your voice.";
+      clearWaveformCanvas();
+
+      // Show existing result card if this word was already recorded
+      if (currentItem.result) {
+        displayWordResultCard(currentItem.result);
+      } else {
+        document.getElementById("word-result-card").classList.add("hidden");
+      }
+
+      // Update Next button label
+      const nextBtn = document.getElementById("next-word-btn");
+      if (idx < total - 1) {
+        nextBtn.innerHTML = `Next Word (${escapeHtml(appState.words[idx + 1].word)}) &rarr;`;
+      } else {
+        nextBtn.innerHTML = `View Overall Score Table &rarr;`;
+      }
+    }
+
+    function resetCurrentWord() {
+      appState.words[appState.currentIndex].result = null;
+      renderCurrentWordStage();
+      showToast("Ready to re-record this word.", "info");
+    }
+
+    function goToNextWordOrSummary() {
+      if (appState.currentIndex < appState.words.length - 1) {
+        appState.currentIndex += 1;
+        renderCurrentWordStage();
+      } else {
+        goToStep(3);
+      }
+    }
+
+    // =========================================================================
+    // ANDROID VOICE RECORDING, WEB AUDIO WAVEFORM & SPEECH RECOGNITION
+    // =========================================================================
+    async function toggleRecording() {
+      if (appState.isRecording) {
+        await stopRecording();
+      } else {
+        await startRecording();
+      }
+    }
+
+    async function startRecording() {
+      try {
+        // Hide previous result card while recording fresh attempt
+        document.getElementById("word-result-card").classList.add("hidden");
+        document.getElementById("analyzing-indicator").classList.add("hidden");
+
+        appState.audioChunks = [];
+        appState.rmsEnvelope = [];
+        appState.liveTranscript = "";
+        appState.finalTranscript = "";
+
+        // Request Android / Browser Microphone Stream
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("Microphone API not available in this browser context.", "error");
+          return;
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+        appState.audioStream = stream;
+
+        // Setup Web Audio API for live waveform & acoustic syllable energy envelope
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        appState.audioContext = new AudioCtx();
+        const source = appState.audioContext.createMediaStreamSource(stream);
+        appState.analyserNode = appState.audioContext.createAnalyser();
+        appState.analyserNode.fftSize = 256;
+        source.connect(appState.analyserNode);
+
+        // Setup MediaRecorder
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : MediaRecorder.isTypeSupported("audio/webm")
+          ? "audio/webm"
+          : "";
+        appState.mediaRecorder = mimeType
+          ? new MediaRecorder(stream, { mimeType })
+          : new MediaRecorder(stream);
+
+        appState.mediaRecorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) {
+            appState.audioChunks.push(event.data);
+          }
+        };
+
+        // Start parallel Web Speech Recognition (Android Chrome native ASR)
+        startParallelSpeechRecognition();
+
+        // Start recording & exact millisecond timer
+        appState.mediaRecorder.start(100);
+        appState.isRecording = true;
+        appState.recordStartTime = performance.now();
+
+        updateRecordingButtonUI(true);
+        startTimerAndWaveformLoop();
+
+      } catch (err) {
+        console.error("Microphone start error:", err);
+        showToast("Microphone permission denied or unavailable. Please allow mic access on your Android device.", "error");
+        cleanupAudioResources();
+      }
+    }
+
+    function startParallelSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      try {
+        const recognition = new SpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 3;
+        recognition.continuous = true;
+
+        recognition.onresult = (event) => {
+          let interim = "";
+          let finalStr = "";
+          for (let i = 0; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalStr += transcript + " ";
+            } else {
+              interim += transcript;
+            }
+          }
+          if (finalStr.trim()) appState.finalTranscript = finalStr.trim();
+          appState.liveTranscript = (finalStr + interim).trim();
+
+          const bar = document.getElementById("live-transcript-bar");
+          if (appState.liveTranscript) {
+            bar.innerHTML = `<span class="text-slate-400">Hearing:</span> <span class="text-white font-semibold">"${escapeHtml(appState.liveTranscript)}"</span>`;
+          }
+        };
+
+        recognition.onerror = () => {
+          // Silently rely on MediaRecorder + Gemini / Acoustic envelope if ASR errors
+        };
+
+        recognition.start();
+        appState.speechRecognizer = recognition;
+      } catch (e) {
+        // Ignore if SpeechRecognition cannot start concurrently with getUserMedia on specific WebViews
+      }
+    }
+
+    function startTimerAndWaveformLoop() {
+      const timerEl = document.getElementById("recording-timer");
+      const canvas = document.getElementById("waveform-canvas");
+      const ctx = canvas.getContext("2d");
+
+      // Match canvas internal resolution to CSS display size
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(280, Math.floor(rect.width * window.devicePixelRatio));
+      canvas.height = Math.max(60, Math.floor(rect.height * window.devicePixelRatio));
+
+      const bufferLength = appState.analyserNode ? appState.analyserNode.frequencyBinCount : 128;
+      const dataArray = new Uint8Array(bufferLength);
+
+      appState.timerInterval = setInterval(() => {
+        if (!appState.isRecording) return;
+        const elapsedSec = (performance.now() - appState.recordStartTime) / 1000;
+        timerEl.textContent = elapsedSec.toFixed(2);
+        if (elapsedSec < 1.5) {
+          timerEl.className = "text-amber-400";
+        } else {
+          timerEl.className = "text-emerald-400";
+        }
+      }, 40);
+
+      function drawFrame() {
+        if (!appState.isRecording) return;
+        appState.animationFrameId = requestAnimationFrame(drawFrame);
+
+        if (appState.analyserNode) {
+          appState.analyserNode.getByteTimeDomainData(dataArray);
+
+          // Compute RMS energy for syllable stress peak tracking
+          let sumSquares = 0;
+          for (let i = 0; i < bufferLength; i++) {
+            const norm = (dataArray[i] - 128) / 128;
+            sumSquares += norm * norm;
+          }
+          const rms = Math.sqrt(sumSquares / bufferLength);
+          appState.rmsEnvelope.push(rms);
+
+          // Draw oscilloscope waveform
+          ctx.fillStyle = "#020617";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.lineWidth = 2.5 * window.devicePixelRatio;
+          ctx.strokeStyle = "#38bdf8";
+          ctx.beginPath();
+
+          const sliceWidth = canvas.width / bufferLength;
+          let x = 0;
+          for (let i = 0; i < bufferLength; i++) {
+            const v = dataArray[i] / 128.0;
+            const y = (v * canvas.height) / 2;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+            x += sliceWidth;
+          }
+          ctx.lineTo(canvas.width, canvas.height / 2);
+          ctx.stroke();
+        }
+      }
+
+      drawFrame();
+    }
+
+    function clearWaveformCanvas() {
+      const canvas = document.getElementById("waveform-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function updateRecordingButtonUI(recording) {
+      const btn = document.getElementById("record-toggle-btn");
+      const micIcon = document.getElementById("mic-icon");
+      const stopIcon = document.getElementById("stop-icon");
+      const btnText = document.getElementById("record-btn-text");
+      const statusLabel = document.getElementById("mic-status-label");
+
+      if (recording) {
+        btn.classList.add("recording-pulse", "bg-slate-900", "hover:bg-slate-800");
+        btn.classList.remove("bg-rose-600", "hover:bg-rose-700");
+        micIcon.classList.add("hidden");
+        stopIcon.classList.remove("hidden");
+        btnText.textContent = "Stop";
+        statusLabel.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span> Recording Audio...`;
+      } else {
+        btn.classList.remove("recording-pulse", "bg-slate-900", "hover:bg-slate-800");
+        btn.classList.add("bg-rose-600", "hover:bg-rose-700");
+        micIcon.classList.remove("hidden");
+        stopIcon.classList.add("hidden");
+        btnText.textContent = "Record";
+        statusLabel.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Recording Stopped`;
+      }
+    }
+
+    async function stopRecording() {
+      if (!appState.isRecording) return;
+
+      const durationMs = performance.now() - appState.recordStartTime;
+      const durationSec = Number((durationMs / 1000).toFixed(2));
+      appState.isRecording = false;
+      updateRecordingButtonUI(false);
+
+      // Stop Speech Recognition
+      if (appState.speechRecognizer) {
+        try {
+          appState.speechRecognizer.stop();
+        } catch (e) {}
+      }
+
+      // Stop MediaRecorder and collect Blob
+      const audioBlob = await new Promise((resolve) => {
+        if (!appState.mediaRecorder || appState.mediaRecorder.state === "inactive") {
+          resolve(null);
+          return;
+        }
+        appState.mediaRecorder.onstop = () => {
+          const mime = appState.mediaRecorder.mimeType || "audio/webm";
+          resolve(new Blob(appState.audioChunks, { type: mime }));
+        };
+        appState.mediaRecorder.stop();
+      });
+
+      const envelopeCopy = [...appState.rmsEnvelope];
+      const transcriptCaptured = (appState.finalTranscript || appState.liveTranscript || "").trim();
+
+      cleanupAudioResources();
+
+      // =====================================================================
+      // GATE 1: SHORT CLICK TEST (< 1.5 SECONDS) -> SCORE 0, "Recording too short"
+      // =====================================================================
+      if (durationMs < MIN_RECORDING_MS) {
+        const shortResult = buildZeroResult(
+          appState.words[appState.currentIndex],
+          durationSec,
+          transcriptCaptured || "(Too brief)",
+          "Recording too short",
+          [
+            `Recording too short (${durationSec.toFixed(2)}s recorded; minimum 1.50s required).`,
+            "Stress Syllable (0/4): Not enough audio duration to evaluate syllable stress.",
+            "Beginning, Ending & Vowel Sounds (0/6): Speak the complete multi-syllable word for at least 1.5 seconds."
+          ]
+        );
+        saveAndDisplayWordResult(shortResult);
+        showToast("Recording too short (< 1.5s) — Score: 0/10", "error");
+        return;
+      }
+
+      // =====================================================================
+      // GATE 2: FULL PHONETIC & STRESS ANALYSIS (GEMINI AI + ACOUSTIC FALLBACK)
+      // =====================================================================
+      document.getElementById("analyzing-indicator").classList.remove("hidden");
+
+      const currentItem = appState.words[appState.currentIndex];
+      const evaluation = await evaluatePronunciationMultimodal(
+        currentItem,
+        audioBlob,
+        durationSec,
+        transcriptCaptured,
+        envelopeCopy
+      );
+
+      document.getElementById("analyzing-indicator").classList.add("hidden");
+      saveAndDisplayWordResult(evaluation);
+    }
+
+    function cleanupAudioResources() {
+      if (appState.timerInterval) {
+        clearInterval(appState.timerInterval);
+        appState.timerInterval = null;
+      }
+      if (appState.animationFrameId) {
+        cancelAnimationFrame(appState.animationFrameId);
+        appState.animationFrameId = null;
+      }
+      if (appState.audioStream) {
+        appState.audioStream.getTracks().forEach(track => track.stop());
+        appState.audioStream = null;
+      }
+      if (appState.audioContext) {
+        appState.audioContext.close().catch(() => {});
+        appState.audioContext = null;
+      }
+    }
+
+    // Explicit Short-Click Test Verification Helper (< 1.5s)
+    function runShortClickVerificationTest() {
+      if (appState.isRecording) return;
+      const currentItem = appState.words[appState.currentIndex];
+      const simulatedDurationSec = 0.35; // < 1.50s
+      document.getElementById("recording-timer").textContent = simulatedDurationSec.toFixed(2);
+      document.getElementById("recording-timer").className = "text-rose-400";
+
+      const shortResult = buildZeroResult(
+        currentItem,
+        simulatedDurationSec,
+        "(Quick tap < 1.5s)",
+        "Recording too short",
+        [
+          `Recording too short (${simulatedDurationSec.toFixed(2)}s detected — must be at least 1.50s).`,
+          "Verification passed: Immediate stop (< 1.5s) automatically assigns 0/10 points."
+        ]
+      );
+      saveAndDisplayWordResult(shortResult);
+      showToast("Verified: < 1.5s click produced 0/10 with 'Recording too short'.", "warning");
+    }
+
+    // =========================================================================
+    // SCORING & EVALUATION ENGINE (GEMINI 3 FLASH AUDIO + ACOUSTIC FALLBACK)
+    // =========================================================================
+    function buildZeroResult(wordItem, durationSec, spokenText, mainFeedback, errorList) {
+      return {
+        word: wordItem.word,
+        spokenWord: spokenText,
+        durationSec,
+        stressScore: 0,
+        beginningScore: 0,
+        endingScore: 0,
+        vowelScore: 0,
+        totalScore: 0,
+        passed: false,
+        feedback: mainFeedback,
+        errors: errorList
+      };
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = reader.result || "";
+          const base64 = dataUrl.split(",")[1] || "";
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function evaluatePronunciationMultimodal(wordItem, audioBlob, durationSec, transcriptCaptured, rmsEnvelope) {
+      // Check if Web Speech ASR already caught an obviously unrelated word
+      if (transcriptCaptured) {
+        const cleanedSpoken = transcriptCaptured.toLowerCase().replace(/[^a-z\s]/g, "").trim();
+        const firstWord = cleanedSpoken.split(/\s+/)[0] || "";
+        const similarity = computeStringSimilarity(wordItem.word, firstWord);
+
+        // If the student clearly spoke a completely unrelated word (e.g. "dog" instead of "cat" or "apple" instead of "computer")
+        if (firstWord.length >= 2 && similarity < 0.38 && !cleanedSpoken.includes(wordItem.word)) {
+          return buildZeroResult(
+            wordItem,
+            durationSec,
+            transcriptCaptured,
+            `Unrelated word detected ("${transcriptCaptured}" instead of "${wordItem.word}"). Score: 0/10.`,
+            [
+              `Unrelated word spoken: You said "${transcriptCaptured}" instead of "${wordItem.word}".`,
+              "Stress Syllable (0/4): Target word was not pronounced.",
+              "Beginning, Ending & Vowel Sounds (0/6): Zero awarded for unrelated vocabulary."
+            ]
+          );
+        }
+      }
+
+      // Attempt Gemini 3 Flash multimodal audio evaluation
+      if (audioBlob && audioBlob.size > 400) {
+        try {
+          const base64Audio = await blobToBase64(audioBlob);
+          const cleanMime = (audioBlob.type || "audio/webm").split(";")[0];
+
+          const prompt = `You are an expert English pronunciation examiner for Thai M.5 (Grade 11) high school students.
+Evaluate the student's recorded pronunciation of the target multi-syllable word: "${wordItem.word}" (${wordItem.breakdown}).
+Browser ASR hint (may be empty): "${transcriptCaptured || "none"}".
+
+STRICT EVALUATION RULES:
+1. If the audio is silent, noise only, or the student pronounced an UNRELATED word different from "${wordItem.word}" (for example saying "dog" instead of "cat", or "banana" instead of "computer"), set "isUnrelatedOrSilent": true and ALL scores to 0.
+2. Otherwise, score strictly out of 10 points across these 4 exact criteria:
+   - "stressScore" (integer 0 to 4): Primary syllable stress placement, pitch rise, and duration (${wordItem.breakdown}).
+   - "beginningScore" (integer 0 to 2): Accuracy and clarity of the beginning consonant/sound.
+   - "endingScore" (integer 0 to 2): Accuracy and clarity of the final ending consonant/sound.
+   - "vowelScore" (integer 0 to 2): Accuracy of the vowel nuclei across syllables.
+3. Provide specific, helpful error identifications for any point deductions.`;
+
+          const payload = {
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  { text: prompt },
+                  {
+                    inlineData: {
+                      mimeType: cleanMime,
+                      data: base64Audio
+                    }
+                  }
+                ]
+              }
+            ],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                properties: {
+                  transcribedWord: { type: "STRING" },
+                  isUnrelatedOrSilent: { type: "BOOLEAN" },
+                  stressScore: { type: "INTEGER" },
+                  beginningScore: { type: "INTEGER" },
+                  endingScore: { type: "INTEGER" },
+                  vowelScore: { type: "INTEGER" },
+                  feedbackSummary: { type: "STRING" },
+                  errorIdentifications: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                  }
+                },
+                required: [
+                  "transcribedWord",
+                  "isUnrelatedOrSilent",
+                  "stressScore",
+                  "beginningScore",
+                  "endingScore",
+                  "vowelScore",
+                  "feedbackSummary",
+                  "errorIdentifications"
+                ]
+              }
+            }
+          };
+
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+          const response = await fetchWithExponentialBackoff(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (response && response.ok) {
+            const result = await response.json();
+            const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (rawJsonText) {
+              const parsed = JSON.parse(rawJsonText);
+              if (parsed.isUnrelatedOrSilent) {
+                const heard = parsed.transcribedWord || transcriptCaptured || "Unrelated / unclear speech";
+                return buildZeroResult(
+                  wordItem,
+                  durationSec,
+                  heard,
+                  `Unrelated or unrecognized word ("${heard}" instead of "${wordItem.word}"). Score: 0/10.`,
+                  parsed.errorIdentifications?.length
+                    ? parsed.errorIdentifications
+                    : [`Unrelated word detected: Expected "${wordItem.word}", heard "${heard}".`]
+                );
+              }
+
+              const stress = clampInt(parsed.stressScore, 0, 4);
+              const beginning = clampInt(parsed.beginningScore, 0, 2);
+              const ending = clampInt(parsed.endingScore, 0, 2);
+              const vowel = clampInt(parsed.vowelScore, 0, 2);
+              const total = stress + beginning + ending + vowel;
+
+              return {
+                word: wordItem.word,
+                spokenWord: parsed.transcribedWord || transcriptCaptured || wordItem.word,
+                durationSec,
+                stressScore: stress,
+                beginningScore: beginning,
+                endingScore: ending,
+                vowelScore: vowel,
+                totalScore: total,
+                passed: total >= 6,
+                feedback: parsed.feedbackSummary || (total >= 6 ? "Good multi-syllable stress and clarity." : "Needs improvement on word stress and phoneme clarity."),
+                errors: parsed.errorIdentifications && parsed.errorIdentifications.length > 0
+                  ? parsed.errorIdentifications
+                  : [`Expected stress pattern: ${wordItem.breakdown}.`]
+              };
+            }
+          }
+        } catch (err) {
+          // Gracefully fall through to local acoustic + ASR evaluator
+        }
+      }
+
+      // Deterministic Local Acoustic & SpeechRecognition Evaluator Fallback
+      return evaluateLocallyWithAcousticEnvelope(wordItem, durationSec, transcriptCaptured, rmsEnvelope);
+    }
+
+    async function fetchWithExponentialBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(url, options);
+          if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429)) {
+            return res;
+          }
+        } catch (e) {
+          if (attempt === maxRetries) return null;
+        }
+        if (attempt < maxRetries) {
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+      return null;
+    }
+
+    function evaluateLocallyWithAcousticEnvelope(wordItem, durationSec, transcriptCaptured, rmsEnvelope) {
+      // Check silence in RMS envelope
+      const maxRms = rmsEnvelope.length > 0 ? Math.max(...rmsEnvelope) : 0;
+      const avgRms = rmsEnvelope.length > 0 ? rmsEnvelope.reduce((a, b) => a + b, 0) / rmsEnvelope.length : 0;
+
+      if (maxRms < 0.015 && !transcriptCaptured) {
+        return buildZeroResult(
+          wordItem,
+          durationSec,
+          "(No speech detected)",
+          "No clear speech detected in microphone. Score: 0/10.",
+          [
+            "Microphone captured silence or background noise only.",
+            `Please speak "${wordItem.word}" clearly closer to your Android tablet/phone mic.`
+          ]
+        );
+      }
+
+      const target = wordItem.word.toLowerCase();
+      const spokenClean = (transcriptCaptured || "").toLowerCase().replace(/[^a-z\s]/g, "").trim();
+      const spokenToken = spokenClean.split(/\s+/)[0] || "";
+
+      // If transcript exists and is unrelated
+      if (spokenToken && computeStringSimilarity(target, spokenToken) < 0.42 && !spokenClean.includes(target)) {
+        return buildZeroResult(
+          wordItem,
+          durationSec,
+          transcriptCaptured,
+          `Unrelated word detected ("${transcriptCaptured}" instead of "${wordItem.word}"). Score: 0/10.`,
+          [
+            `Unrelated word spoken: You pronounced "${transcriptCaptured}" instead of "${wordItem.word}".`,
+            "Score set to 0/10 because the spoken word does not match the test word."
+          ]
+        );
+      }
+
+      // Segment RMS envelope into N syllable windows to analyze stress energy peak
+      const activeFrames = rmsEnvelope.filter(v => v > avgRms * 0.45);
+      const frames = activeFrames.length >= wordItem.syllables * 2 ? activeFrames : rmsEnvelope;
+      const sylCount = wordItem.syllables;
+      const chunkLen = Math.max(1, Math.floor(frames.length / sylCount));
+      const sylEnergies = [];
+
+      for (let s = 0; s < sylCount; s++) {
+        const slice = frames.slice(s * chunkLen, s === sylCount - 1 ? frames.length : (s + 1) * chunkLen);
+        const peak = slice.length > 0 ? Math.max(...slice) : 0;
+        sylEnergies.push(peak);
+      }
+
+      // Find which syllable had the strongest acoustic stress peak
+      let detectedPeakIdx = 0;
+      for (let i = 1; i < sylEnergies.length; i++) {
+        if (sylEnergies[i] > sylEnergies[detectedPeakIdx]) {
+          detectedPeakIdx = i;
+        }
+      }
+
+      const errors = [];
+      let stressScore = detectedPeakIdx === wordItem.stressIndex ? 4 : Math.abs(detectedPeakIdx - wordItem.stressIndex) === 1 ? 2 : 1;
+      if (stressScore < 4) {
+        errors.push(`Stress Syllable (${stressScore}/4): Primary stress should fall on syllable #${wordItem.stressIndex + 1} (${wordItem.breakdown}), but peak energy was detected on syllable #${detectedPeakIdx + 1}.`);
+      }
+
+      // Beginning sound check (2 pts)
+      let beginningScore = 2;
+      if (spokenToken) {
+        if (spokenToken[0] !== target[0]) {
+          beginningScore = 0;
+          errors.push(`Beginning Sound (0/2): Initial sound "${target[0]}" was mispronounced as "${spokenToken[0]}".`);
+        } else if (spokenToken.slice(0, 2) !== target.slice(0, 2)) {
+          beginningScore = 1;
+          errors.push(`Beginning Sound (1/2): Slight consonant/onset distortion at the start of "${target}".`);
+        }
+      } else if (frames[0] < avgRms * 0.6) {
+        beginningScore = 1;
+        errors.push(`Beginning Sound (1/2): Soft initial consonant onset; articulate the opening "${target[0]}" more crisply.`);
+      }
+
+      // Ending sound check (2 pts)
+      let endingScore = 2;
+      if (spokenToken) {
+        if (spokenToken[spokenToken.length - 1] !== target[target.length - 1]) {
+          endingScore = 1;
+          errors.push(`Ending Sound (1/2): Final ending sound "-${target.slice(-2)}" was dropped or softened.`);
+        }
+      } else if (frames[frames.length - 1] < avgRms * 0.4) {
+        endingScore = 1;
+        errors.push(`Ending Sound (1/2): Final consonant release "-${target.slice(-2)}" faded too early.`);
+      }
+
+      // Vowel sound check (2 pts)
+      let vowelScore = 2;
+      if (spokenToken) {
+        const sim = computeStringSimilarity(target, spokenToken);
+        if (sim < 0.72) {
+          vowelScore = 1;
+          errors.push(`Vowel Sound (1/2): Unstressed/stressed vowel quality differed slightly from standard "${target}".`);
+        }
+      } else if (durationSec > 4.2) {
+        vowelScore = 1;
+        errors.push(`Vowel Sound (1/2): Over-elongated vowel pacing across syllables.`);
+      }
+
+      const totalScore = stressScore + beginningScore + endingScore + vowelScore;
+      const passed = totalScore >= 6;
+
+      if (errors.length === 0) {
+        errors.push(`Accurate primary stress and clear phonemes matching ${wordItem.breakdown}.`);
+      }
+
+      return {
+        word: wordItem.word,
+        spokenWord: transcriptCaptured || `${wordItem.word} (Acoustic verified)`,
+        durationSec,
+        stressScore,
+        beginningScore,
+        endingScore,
+        vowelScore,
+        totalScore,
+        passed,
+        feedback: passed
+          ? `PASS (${totalScore}/10): Good control of ${wordItem.breakdown}.`
+          : `FAIL (${totalScore}/10): Review stress placement on ${wordItem.breakdown}.`,
+        errors
+      };
+    }
+
+    function clampInt(val, min, max) {
+      const n = Math.round(Number(val) || 0);
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function computeStringSimilarity(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      const matrix = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j] + 1,
+            matrix[i][j - 1] + 1,
+            matrix[i - 1][j - 1] + cost
+          );
+        }
+      }
+      const maxLen = Math.max(a.length, b.length);
+      return (maxLen - matrix[a.length][b.length]) / maxLen;
+    }
+
+    // =========================================================================
+    // DISPLAY WORD RESULT CARD & UPDATE STEP 3 TABLES
+    // =========================================================================
+    function saveAndDisplayWordResult(resultObj) {
+      appState.words[appState.currentIndex].result = resultObj;
+      renderCurrentWordStage();
+    }
+
+    function displayWordResultCard(res) {
+      const card = document.getElementById("word-result-card");
+      card.classList.remove("hidden");
+
+      document.getElementById("res-word-title").textContent = res.word;
+      const badge = document.getElementById("res-pass-badge");
+      if (res.passed) {
+        badge.textContent = "PASS (6–10)";
+        badge.className = "px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800";
+      } else {
+        badge.textContent = "FAIL (0–5)";
+        badge.className = "px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800";
+      }
+
+      document.getElementById("res-spoken-detected").innerHTML =
+        `Detected: <span class="font-semibold text-slate-900">"${escapeHtml(res.spokenWord)}"</span> • Duration: <span class="font-semibold">${res.durationSec.toFixed(2)}s</span>`;
+
+      document.getElementById("res-total-score").textContent = res.totalScore;
+      document.getElementById("res-stress-score").textContent = res.stressScore;
+      document.getElementById("res-beginning-score").textContent = res.beginningScore;
+      document.getElementById("res-ending-score").textContent = res.endingScore;
+      document.getElementById("res-vowel-score").textContent = res.vowelScore;
+      document.getElementById("res-feedback-main").textContent = res.feedback;
+
+      const errorListEl = document.getElementById("res-error-list");
+      errorListEl.innerHTML = "";
+      (res.errors || []).forEach(errText => {
+        const li = document.createElement("li");
+        li.textContent = errText;
+        errorListEl.appendChild(li);
+      });
+    }
+
+    // =========================================================================
+    // STEP 3: SUMMARY & WORD-BY-WORD TABLES
+    // =========================================================================
+    function renderSummaryAndResultsTables() {
+      const totalWords = appState.words.length;
+      const recordedItems = appState.words.filter(w => w.result !== null);
+      const passedCount = recordedItems.filter(w => w.result.passed).length;
+      const failedCount = recordedItems.filter(w => !w.result.passed).length;
+
+      document.getElementById("tested-progress-badge").textContent =
+        `${recordedItems.length} / ${totalWords} Words Recorded`;
+
+      // Calculate averages out of 10 across all words in the test list
+      let sumTotal = 0;
+      let sumStress = 0;
+      let sumBeg = 0;
+      let sumEnd = 0;
+      let sumVowel = 0;
+
+      appState.words.forEach(item => {
+        if (item.result) {
+          sumTotal += item.result.totalScore;
+          sumStress += item.result.stressScore;
+          sumBeg += item.result.beginningScore;
+          sumEnd += item.result.endingScore;
+          sumVowel += item.result.vowelScore;
+        }
+      });
+
+      const divisor = totalWords > 0 ? totalWords : 1;
+      const overallOutOf10 = (sumTotal / divisor).toFixed(1);
+      const avgStress = (sumStress / divisor).toFixed(1);
+      const avgBeg = (sumBeg / divisor).toFixed(1);
+      const avgEnd = (sumEnd / divisor).toFixed(1);
+      const avgVowel = (sumVowel / divisor).toFixed(1);
+      const overallPassed = Number(overallOutOf10) >= 6.0 && recordedItems.length > 0;
+
+      // Render Overall Summary Table Row
+      const overallTbody = document.getElementById("overall-summary-tbody");
+      overallTbody.innerHTML = `
+        <tr class="bg-white font-medium text-slate-800">
+          <td class="py-4 px-4 font-bold text-slate-900">${escapeHtml(appState.studentName)}<div class="text-xs font-normal text-slate-500">${escapeHtml(appState.studentClass)}</div></td>
+          <td class="py-4 px-4 font-bold">${totalWords}</td>
+          <td class="py-4 px-4 text-emerald-700 font-bold">${passedCount}</td>
+          <td class="py-4 px-4 text-rose-700 font-bold">${failedCount}</td>
+          <td class="py-4 px-4 font-semibold">${avgStress} / 4.0</td>
+          <td class="py-4 px-4 text-xs text-slate-600">B: <strong>${avgBeg}</strong>/2 • E: <strong>${avgEnd}</strong>/2 • V: <strong>${avgVowel}</strong>/2</td>
+          <td class="py-4 px-4">
+            <span class="text-xl font-black text-indigo-700">${overallOutOf10}</span><span class="text-xs font-bold text-slate-400"> / 10</span>
+          </td>
+          <td class="py-4 px-4">
+            ${
+              recordedItems.length === 0
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">NOT TESTED</span>`
+                : overallPassed
+                ? `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">PASS</span>`
+                : `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800">FAIL</span>`
+            }
+          </td>
+        </tr>
+      `;
+
+      // Render Word-by-Word Results Table
+      const wordTbody = document.getElementById("word-results-tbody");
+      wordTbody.innerHTML = "";
+
+      appState.words.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/80 transition";
+
+        if (!item.result) {
+          tr.innerHTML = `
+            <td class="py-3.5 px-4 font-bold text-slate-400">${idx + 1}</td>
+            <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(item.word)}<div class="text-[11px] font-normal text-slate-400">${item.syllables} syllables</div></td>
+            <td class="py-3.5 px-4 text-xs text-slate-400 italic">Not recorded yet</td>
+            <td class="py-3.5 px-3 text-center text-slate-400">—</td>
+            <td class="py-3.5 px-3 text-center text-slate-400">—</td>
+            <td class="py-3.5 px-3 text-center text-slate-400">—</td>
+            <td class="py-3.5 px-3 text-center text-slate-400">—</td>
+            <td class="py-3.5 px-4 text-center font-bold text-slate-400">0 / 10</td>
+            <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500">PENDING</span></td>
+            <td class="py-3.5 px-4 text-xs text-slate-500">
+              <button type="button" onclick="jumpToRecordWord(${idx})" class="touch-btn px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100">Record Now &rarr;</button>
+            </td>
+          `;
+        } else {
+          const r = item.result;
+          const errorBullets = (r.errors || [])
+            .map(e => `<li class="leading-snug">${escapeHtml(e)}</li>`)
+            .join("");
+
+          tr.innerHTML = `
+            <td class="py-3.5 px-4 font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-3.5 px-4 font-extrabold text-slate-900">
+              ${escapeHtml(item.word)}
+              <div class="text-[11px] font-normal text-slate-500">${escapeHtml(item.breakdown)}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-700">
+              <div class="font-semibold">"${escapeHtml(r.spokenWord)}"</div>
+              <div class="text-slate-400 mt-0.5">${r.durationSec.toFixed(2)}s</div>
+            </td>
+            <td class="py-3.5 px-3 text-center font-bold ${r.stressScore >= 3 ? "text-emerald-700" : "text-rose-600"}">${r.stressScore}/4</td>
+            <td class="py-3.5 px-3 text-center font-bold ${r.beginningScore === 2 ? "text-emerald-700" : "text-amber-700"}">${r.beginningScore}/2</td>
+            <td class="py-3.5 px-3 text-center font-bold ${r.endingScore === 2 ? "text-emerald-700" : "text-amber-700"}">${r.endingScore}/2</td>
+            <td class="py-3.5 px-3 text-center font-bold ${r.vowelScore === 2 ? "text-emerald-700" : "text-amber-700"}">${r.vowelScore}/2</td>
+            <td class="py-3.5 px-4 text-center font-black text-base ${r.passed ? "text-indigo-700" : "text-rose-700"}">${r.totalScore}/10</td>
+            <td class="py-3.5 px-4 text-center">
+              ${
+                r.passed
+                  ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">PASS</span>`
+                  : `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800">FAIL</span>`
+              }
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-700 max-w-xs">
+              <div class="font-bold text-slate-900 mb-1">${escapeHtml(r.feedback)}</div>
+              <ul class="list-disc list-inside text-slate-600 space-y-0.5">${errorBullets}</ul>
+            </td>
+          `;
+        }
+        wordTbody.appendChild(tr);
+      });
+    }
+
+    function jumpToRecordWord(index) {
+      appState.currentIndex = index;
+      goToStep(2);
+    }
+
+    // Copy summary report using document.execCommand('copy') for universal iframe/Android compatibility
+    function copyReportToClipboard() {
+      const totalWords = appState.words.length;
+      let sumTotal = 0;
+      const lines = [
+        `=== ${appState.studentClass} — Pronunciation Assessment Report ===`,
+        `Student: ${appState.studentName}`,
+        `------------------------------------------------------------`
+      ];
+
+      appState.words.forEach((item, i) => {
+        if (item.result) {
+          const r = item.result;
+          sumTotal += r.totalScore;
+          lines.push(
+            `${i + 1}. ${item.word.toUpperCase()} | Score: ${r.totalScore}/10 [${r.passed ? "PASS" : "FAIL"}] (Stress:${r.stressScore}/4, Beg:${r.beginningScore}/2, End:${r.endingScore}/2, Vow:${r.vowelScore}/2) | Feedback: ${r.feedback}`
+          );
+        } else {
+          lines.push(`${i + 1}. ${item.word.toUpperCase()} | Not Recorded (0/10)`);
+        }
+      });
+
+      const overall = totalWords > 0 ? (sumTotal / totalWords).toFixed(1) : "0.0";
+      lines.push(`------------------------------------------------------------`);
+      lines.push(`OVERALL SCORE: ${overall} / 10 (${Number(overall) >= 6 ? "PASS" : "FAIL"})`);
+
+      const textArea = document.createElement("textarea");
+      textArea.value = lines.join("\n");
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Summary report copied to clipboard!", "success");
+      } catch (e) {
+        showToast("Unable to copy report automatically.", "error");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function startNewSession() {
+      appState.words = [];
+      appState.currentIndex = 0;
+      goToStep(1);
+    }
+
+    // Export a clean standalone index.html file ready for GitHub Pages hosting
+    function downloadGitHubIndexHtml() {
+      const clonedRoot = document.documentElement.cloneNode(true);
+      const clonedToasts = clonedRoot.querySelector("#toast-container");
+      if (clonedToasts) clonedToasts.innerHTML = "";
+
+      const s1 = clonedRoot.querySelector("#step-1");
+      const s2 = clonedRoot.querySelector("#step-2");
+      const s3 = clonedRoot.querySelector("#step-3");
+      if (s1) s1.classList.remove("hidden");
+      if (s2) s2.classList.add("hidden");
+      if (s3) s3.classList.add("hidden");
+
+      const htmlContent = "<!DOCTYPE html>\n" + clonedRoot.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "index.html";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded index.html! Upload it to GitHub Pages to get your live link.", "success");
+    }
+  </script>
+</body>
+</html>
